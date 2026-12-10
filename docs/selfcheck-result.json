@@ -1,0 +1,316 @@
+{
+  "ok": true,
+  "elapsed_s": 3.53,
+  "tolerances": {
+    "P": 0.001,
+    "B": 0.005
+  },
+  "actual": {
+    "S1": {
+      "g32": {
+        "P": 0.1458812,
+        "B": 0.5246214
+      },
+      "g64": {
+        "P": 0.14529999999999998,
+        "B": 0.5262
+      }
+    },
+    "S2": {
+      "g32": {
+        "P": 0.1031108,
+        "B": 0.2348932
+      },
+      "g64": {
+        "P": 0.1027,
+        "B": 0.2356
+      }
+    },
+    "cli": {
+      "S1": {
+        "P": 0.1453,
+        "B": 0.5262,
+        "peak_rss_kb": 3380
+      },
+      "S2": {
+        "P": 0.1027,
+        "B": 0.2356,
+        "peak_rss_kb": 3416
+      }
+    },
+    "fdm_memory_kib": 11512,
+    "http_after_close1": {
+      "P": 0.05,
+      "B": 0.2
+    },
+    "http_S1": {
+      "g32": {
+        "P": 0.1458812,
+        "B": 0.5246214
+      },
+      "g64": {
+        "P": 0.14529999999999998,
+        "B": 0.5262
+      }
+    },
+    "http_S2": {
+      "g64": {
+        "P": 0.1027,
+        "B": 0.2356
+      }
+    },
+    "server_base_restart": "http://127.0.0.1:56299"
+  },
+  "checks": [
+    {
+      "name": "build_cpp_library",
+      "ok": true,
+      "detail": "make lib cli succeeded"
+    },
+    {
+      "name": "ctypes_library_loaded",
+      "ok": true,
+      "detail": "/workspace/build/libbusbar_solver.so v1.0.0"
+    },
+    {
+      "name": "anchor_S1_g64_P",
+      "ok": true,
+      "detail": "P=0.1453 expected 0.1453 err=0.0000 (tol 0.001)"
+    },
+    {
+      "name": "anchor_S1_g64_B",
+      "ok": true,
+      "detail": "B=0.5262 expected 0.5262 err=0.0000 (tol 0.005)"
+    },
+    {
+      "name": "anchor_S1_g32_present",
+      "ok": true,
+      "detail": "g32 P=0.1459 B=0.5246"
+    },
+    {
+      "name": "anchor_S2_g64_P",
+      "ok": true,
+      "detail": "P=0.1027 expected 0.1027 err=0.0000 (tol 0.001)"
+    },
+    {
+      "name": "anchor_S2_g64_B",
+      "ok": true,
+      "detail": "B=0.2356 expected 0.2356 err=0.0000 (tol 0.005)"
+    },
+    {
+      "name": "anchor_S2_g32_present",
+      "ok": true,
+      "detail": "g32 P=0.1031 B=0.2349"
+    },
+    {
+      "name": "cli_anchor_S1",
+      "ok": true,
+      "detail": "CLI P=0.1453 B=0.5262 errP=0.0000 errB=0.0000 rss=3380KiB"
+    },
+    {
+      "name": "cli_anchor_S2",
+      "ok": true,
+      "detail": "CLI P=0.1027 B=0.2356 errP=0.0000 errB=0.0000 rss=3416KiB"
+    },
+    {
+      "name": "fdm_memory_under_32MiB",
+      "ok": true,
+      "detail": "FDM 64x64 peak RSS 11512 KiB < 32768 KiB (FDM P=0.2486, B=0.1028)"
+    },
+    {
+      "name": "logic_close1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "logic_close2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "logic_reject",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "logic_reverse_trip",
+      "ok": true,
+      "detail": "tripped ids=[2]"
+    },
+    {
+      "name": "logic_remaining",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "logic_reclose_2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "logic_limit_trips_all_in_reverse",
+      "ok": true,
+      "detail": "remaining=[] tripped=[3, 1]"
+    },
+    {
+      "name": "logic_validate_(60, 1)",
+      "ok": true,
+      "detail": "rejected"
+    },
+    {
+      "name": "logic_validate_(1, 0)",
+      "ok": true,
+      "detail": "rejected"
+    },
+    {
+      "name": "logic_validate_(-5, 1)",
+      "ok": true,
+      "detail": "rejected"
+    },
+    {
+      "name": "http_health",
+      "ok": true,
+      "detail": "http://127.0.0.1:59833"
+    },
+    {
+      "name": "set_limits_0.16_0.65",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "install_slots_1_6",
+      "ok": true,
+      "detail": "tripped=[]"
+    },
+    {
+      "name": "close_5_1_accepted",
+      "ok": true,
+      "detail": "accepted=True err=None"
+    },
+    {
+      "name": "close_5_1_within_limits",
+      "ok": true,
+      "detail": "g64 P=0.05 B=0.2"
+    },
+    {
+      "name": "close_2_1_accepted",
+      "ok": true,
+      "detail": "accepted=True reason=None"
+    },
+    {
+      "name": "http_S1_P_anchor",
+      "ok": true,
+      "detail": "HTTP g64 P=0.1453 expected 0.1453 err=0.0000"
+    },
+    {
+      "name": "http_S1_B_anchor",
+      "ok": true,
+      "detail": "HTTP g64 B=0.5262 expected 0.5262 err=0.0000"
+    },
+    {
+      "name": "http_S1_both_grids_present",
+      "ok": true,
+      "detail": "g32 P=0.1459 B=0.5246"
+    },
+    {
+      "name": "close_5_0.5_rejected",
+      "ok": true,
+      "detail": "accepted=False reason=over_limit violations={'heat': {'value': 0.20779999999999998, 'limit': 0.16}}"
+    },
+    {
+      "name": "reject_keeps_two_feeders",
+      "ok": true,
+      "detail": "feeders=[(1, 5.0, 1.0), (2, 2.0, 1.0)]"
+    },
+    {
+      "name": "reject_event_logged",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pull_triggers_reverse_trip_of_2_1",
+      "ok": true,
+      "detail": "tripped=[(2, 2.0)]"
+    },
+    {
+      "name": "only_5_1_remains",
+      "ok": true,
+      "detail": "feeders=[(1, 5.0, 1.0)]"
+    },
+    {
+      "name": "http_S2_P_anchor",
+      "ok": true,
+      "detail": "HTTP g64 P=0.1027 expected 0.1027 err=0.0000"
+    },
+    {
+      "name": "http_S2_B_anchor",
+      "ok": true,
+      "detail": "HTTP g64 B=0.2356 expected 0.2356 err=0.0000"
+    },
+    {
+      "name": "final_compliant",
+      "ok": true,
+      "detail": "P=0.1027<=0.16 B=0.2356<=0.65"
+    },
+    {
+      "name": "illegal_bad_omega_high_400",
+      "ok": true,
+      "detail": "status=400 error=omega must satisfy 0 < omega <= 50"
+    },
+    {
+      "name": "illegal_bad_omega_zero_400",
+      "ok": true,
+      "detail": "status=400 error=omega must satisfy 0 < omega <= 50"
+    },
+    {
+      "name": "illegal_bad_current_400",
+      "ok": true,
+      "detail": "status=400 error=current I must be > 0"
+    },
+    {
+      "name": "illegal_bad_limit_p_400",
+      "ok": true,
+      "detail": "status=400 error=p_limit must be a positive limit"
+    },
+    {
+      "name": "illegal_bad_limit_b_400",
+      "ok": true,
+      "detail": "status=400 error=b_limit must be a positive limit"
+    },
+    {
+      "name": "illegal_bad_slots_len_400",
+      "ok": true,
+      "detail": "status=400 error=slots must be an array of exactly 8 values"
+    },
+    {
+      "name": "illegal_bad_slots_val_400",
+      "ok": true,
+      "detail": "status=400 error=slots[2] must be 0 or 1"
+    },
+    {
+      "name": "illegal_did_not_mutate",
+      "ok": true,
+      "detail": "feeders=[(1, 5.0, 1.0)] slots=[0, 1, 1, 0, 0, 1, 1, 0]"
+    },
+    {
+      "name": "state_file_written",
+      "ok": true,
+      "detail": "/tmp/solo-check.53czakw2/server-data/state.json"
+    },
+    {
+      "name": "state_file_content",
+      "ok": true,
+      "detail": "slots/feeder/trip-event persisted"
+    },
+    {
+      "name": "restart_retains_state",
+      "ok": true,
+      "detail": "after restart feeders=[(1, 5.0, 1.0)]"
+    },
+    {
+      "name": "restart_anchor_still_matches",
+      "ok": true,
+      "detail": "P=0.1027 B=0.2356"
+    }
+  ]
+}

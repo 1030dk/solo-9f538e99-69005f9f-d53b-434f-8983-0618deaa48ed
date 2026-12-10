@@ -1,0 +1,40 @@
+{
+  "name": "母排柜保护台标准验收场景",
+  "geometry": {
+    "domain": [0, 1],
+    "strip_x": [0.25, 0.375],
+    "slot_count": 8,
+    "slot_axis": "y",
+    "slot_k_y_range": [null, null],
+    "sigma_board": 40,
+    "sigma_elsewhere": 0,
+    "probe": [0.5, 0.5],
+    "grids": [32, 64],
+    "judge_grid": 64
+  },
+  "limits": {"p_limit": 0.16, "b_limit": 0.65},
+  "initial_slots": [0, 0, 0, 0, 0, 0, 0, 0],
+  "steps": [
+    {"op": "put_slots", "slots": [0, 1, 1, 1, 1, 1, 1, 0], "label": "装 1~6 号槽"},
+    {"op": "limits", "p_limit": 0.16, "b_limit": 0.65},
+    {"op": "close", "omega": 5.0, "I": 1.0, "expect": "accepted"},
+    {"op": "close", "omega": 2.0, "I": 1.0, "expect": "accepted",
+     "expected_fine": {"p_total": 0.1453, "b_point": 0.5262, "tol_p": 0.001, "tol_b": 0.005}},
+    {"op": "close", "omega": 5.0, "I": 0.5, "expect": "rejected_over_limit",
+     "note": "与已合 (5,1) 同频，I_5 合并为 1.5；投影热耗超限，拒合且状态不变"},
+    {"op": "put_slots", "slots": [0, 1, 1, 0, 0, 1, 1, 0], "label": "抽 3、4 号槽",
+     "expect_auto_trip": [{"id_order": 2, "omega": 2.0, "I": 1.0}],
+     "note": "按合闸逆序跳开最后合上的 (2,1)"},
+    {"op": "state", "expect_feeders": [{"omega": 5.0, "I": 1.0}],
+     "expected_fine": {"p_total": 0.1027, "b_point": 0.2356, "tol_p": 0.001, "tol_b": 0.005}}
+  ],
+  "illegal_cases": [
+    {"op": "close", "omega": 60, "I": 1, "expect_http": 400},
+    {"op": "close", "omega": 0, "I": 1, "expect_http": 400},
+    {"op": "close", "omega": 5, "I": 0, "expect_http": 400},
+    {"op": "limits", "p_limit": -0.1, "b_limit": 0.65, "expect_http": 400},
+    {"op": "slots", "slots": [1, 0, 1], "expect_http": 400},
+    {"op": "slots", "slots": [0, 1, 2, 0, 0, 1, 1, 0], "expect_http": 400}
+  ],
+  "persistence": "动作后杀掉服务并以同一 BUSBAR_DATA_DIR 重启，槽位/限值/合闸馈线/跳闸事件必须保留"
+}

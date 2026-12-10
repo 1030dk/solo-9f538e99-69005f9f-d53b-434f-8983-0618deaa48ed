@@ -1,0 +1,32 @@
+services:
+  busbar-protect:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: busbar-protect:1.0.0
+    container_name: busbar-protect
+    ports:
+      - "${BUSBAR_PORT:-8080}:8080"
+    environment:
+      BUSBAR_HOST: 0.0.0.0
+      BUSBAR_PORT: "8080"
+      BUSBAR_DATA_DIR: /data
+      BUSBAR_LIB: /app/build/libbusbar_solver.so
+    volumes:
+      - busbar-data:/data
+    restart: unless-stopped
+    # The Python console runtime needs more than the 32 MiB solver budget;
+    # the C++ solver library itself peaks well under 32 MiB at 64x64
+    # (see scripts/selfcheck.py memory check and docs/VERIFICATION.md).
+    mem_limit: 256m
+    mem_reservation: 64m
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import json,urllib.request; d=json.load(urllib.request.urlopen('http://127.0.0.1:8080/api/health',timeout=4)); raise SystemExit(0 if d.get('ok') else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+volumes:
+  busbar-data:
+    name: busbar-data

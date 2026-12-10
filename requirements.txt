@@ -1,0 +1,6 @@
+# The web console and self-check use only the Python 3.11 standard library
+# (http.server, ctypes, json, sqlite-free JSON store, urllib, argparse, ...).
+# The numerical core is the dependency-free C++17 library built by `make`
+# (g++ >= 12 or any C++17 compiler; GNU make).
+#
+# No third-party Python packages are required.

@@ -1,0 +1,28 @@
+# Build artifacts
+/build/
+*.o
+*.so
+*.a
+/busbar-solve
+
+# Runtime state / data
+/data/
+*.state.json
+state.json
+state.json.tmp
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Local scratch
+/tmp/
+*.log

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>母排柜涡流热耗与漏磁保护台</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <h1>母排柜 · 涡流热耗 / 漏磁保护台</h1>
+    <div class="sub">方腔 [0,1]² · 槽位 σ=40 · C++ 求解库联动合分闸 · 32×32 / 64×64 双网格</div>
+  </div>
+  <div class="spacer"></div>
+  <span class="pill" id="lib-pill"><span class="dot" id="lib-dot"></span><span id="lib-text">求解库检测中…</span></span>
+  <span class="pill" id="state-pill">状态持久化：—</span>
+</header>
+
+<main>
+  <section class="card" id="card-config">
+    <h2>① 装槽与限值 <span class="tag">x∈[1/4,3/8] 沿 y 均分 0–7 号槽</span></h2>
+    <div class="cavity-wrap">
+      <svg class="cavity" viewBox="0 0 400 400" id="cavity" aria-label="方腔与槽位示意图">
+        <defs>
+          <linearGradient id="boardGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fbbf24"/>
+            <stop offset="100%" stop-color="#d97706"/>
+          </linearGradient>
+        </defs>
+        <!-- cavity frame: map [0,1]^2 to padding 40..360 (320px) -->
+        <rect x="40" y="40" width="320" height="320" fill="#0b1220" stroke="#3b4c6e" stroke-width="2"/>
+        <!-- strip x in [1/4,3/8] -> px x: 40+80=120 .. 40+120=160 -->
+        <rect x="120" y="40" width="40" height="320" fill="rgba(59,130,246,0.08)" stroke="rgba(59,130,246,0.35)" stroke-dasharray="4 3"/>
+        <!-- slot rects injected by JS -->
+        <g id="slots-g"></g>
+        <!-- probe (0.5,0.5) -> (200,200) -->
+        <circle class="probe-ring" cx="200" cy="200" r="7"/>
+        <circle class="probe-dot" cx="200" cy="200" r="3.5"/>
+        <text class="axis-label" x="206" y="196">(0.5,0.5) 场幅测点</text>
+        <!-- x axis ticks / labels -->
+        <text class="axis-label" x="40" y="378" text-anchor="middle">x=0 驱动壁 u=I·sin(πy)</text>
+        <text class="axis-label" x="200" y="394" text-anchor="middle">x →</text>
+        <text class="axis-label" x="120" y="38" text-anchor="middle">1/4</text>
+        <text class="axis-label" x="160" y="38" text-anchor="middle">3/8</text>
+        <text class="axis-label" x="30" y="204" text-anchor="end">y=0.5</text>
+        <text class="axis-label" x="30" y="44" text-anchor="end">y=1</text>
+        <text class="axis-label" x="30" y="364" text-anchor="end">y=0</text>
+      </svg>
+      <div class="legend">
+        <div><span class="sw" style="background:var(--slot-on)"></span>装板槽 σ=40（点击切换）</div>
+        <div><span class="sw" style="background:var(--slot-empty);border:1px solid var(--line)"></span>空槽 / 余处 σ=0</div>
+        <div><span class="sw" style="background:var(--accent-2);border-radius:50%"></span>(0.5,0.5) 漏磁测点</div>
+        <div class="hint" style="margin-top:4px">点击槽位即下发装槽变更；若细格结果超限，保护按合闸逆序自动跳开馈线至达标。</div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="p-limit">热耗正限值 P_max</label>
+        <input id="p-limit" type="number" step="0.001" min="0" value="0.16">
+      </div>
+      <div class="field">
+        <label for="b-limit">场幅正限值 B_max</label>
+        <input id="b-limit" type="number" step="0.001" min="0" value="0.65">
+      </div>
+      <button class="btn primary" id="apply-limits">下发限值</button>
+      <button class="btn ghost" id="reset-btn">复位</button>
+    </div>
+    <div class="hint">非法值（ω∉(0,50]、I≤0、限值≤0、槽位非 0/1、超过 8 路）一律拒收且不改变状态；状态写入服务端，重启保留。</div>
+  </section>
+
+  <section class="card" id="card-feeders">
+    <h2>② 馈线合分闸 <span class="tag">至多 8 路 · 同频电流求和为 I_ω</span></h2>
+    <div class="row" style="margin-top:0">
+      <div class="field">
+        <label for="f-omega">角频率 ω ∈ (0,50]</label>
+        <input id="f-omega" type="number" step="0.1" min="0" max="50" placeholder="5">
+      </div>
+      <div class="field">
+        <label for="f-I">电流 I &gt; 0</label>
+        <input id="f-I" type="number" step="0.1" min="0" placeholder="1">
+      </div>
+      <button class="btn primary" id="close-btn">合闸</button>
+    </div>
+    <div id="banner-area"></div>
+    <table class="feeders">
+      <thead>
+        <tr><th>ID</th><th>合闸序</th><th class="mono">ω</th><th class="mono">I</th><th>操作</th></tr>
+      </thead>
+      <tbody id="feeder-rows"></tbody>
+    </table>
+    <div class="empty" id="feeder-empty">暂无合闸馈线 —— 输入 ω 与 I 后点击「合闸」</div>
+  </section>
+
+  <section class="card" id="card-results">
+    <h2>③ 核算结果（双网格并列，按 64×64 细格判定） <span class="tag" id="updated-at"></span></h2>
+    <div class="grid-cards">
+      <div class="metric-card" id="card-g32">
+        <h3>粗格 <span class="gridtag">32 × 32</span></h3>
+        <div class="metric">
+          <span class="name">总热耗 ΣP_ω</span>
+          <span><span class="val" id="p32">—</span><span class="lim" id="p32-lim"></span></span>
+        </div>
+        <div class="bar"><i class="p" id="p32-bar" style="width:0%"></i></div>
+        <div class="metric">
+          <span class="name">测点场幅 √Σ|u_ω|²</span>
+          <span><span class="val small" id="b32">—</span><span class="lim" id="b32-lim"></span></span>
+        </div>
+        <div class="bar"><i class="b" id="b32-bar" style="width:0%"></i></div>
+        <div id="badge32"></div>
+      </div>
+      <div class="metric-card fine" id="card-g64">
+        <h3>细格（判定依据） <span class="gridtag">64 × 64</span></h3>
+        <div class="metric">
+          <span class="name">总热耗 ΣP_ω</span>
+          <span><span class="val" id="p64">—</span><span class="lim" id="p64-lim"></span></span>
+        </div>
+        <div class="bar"><i class="p" id="p64-bar" style="width:0%"></i></div>
+        <div class="metric">
+          <span class="name">测点场幅 √Σ|u_ω|²</span>
+          <span><span class="val small" id="b64">—</span><span class="lim" id="b64-lim"></span></span>
+        </div>
+        <div class="bar"><i class="b" id="b64-bar" style="width:0%"></i></div>
+        <div id="badge64"></div>
+      </div>
+    </div>
+    <div class="hint" id="per-freq"></div>
+  </section>
+
+  <section class="card" id="card-log">
+    <h2>④ 动作与保护记录</h2>
+    <div class="log-list" id="log-list"><div class="log-empty">暂无记录</div></div>
+  </section>
+</main>
+
+<footer>
+  求解：C++17 带带复数 LU 库 <code class="kbd">libbusbar_solver</code>（Web 经 ctypes 调用，内存限 32 MiB）·
+  启动：<code class="kbd">docker compose up --build</code> 或 <code class="kbd">make &amp;&amp; python3 web/server.py</code>
+</footer>
+<script src="/app.js"></script>
+</body>
+</html>

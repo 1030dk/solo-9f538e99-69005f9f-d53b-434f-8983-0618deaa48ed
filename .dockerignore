@@ -1,0 +1,9 @@
+build/
+data/
+*.tmp
+__pycache__/
+*.pyc
+.git/
+.gitignore
+/tmp/
+*.log
